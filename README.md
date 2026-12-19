@@ -1,5 +1,7 @@
 # Orivion Studio MCP Server & Agent Plugin
 
+[![Orivion Studio MCP server](https://glama.ai/mcp/servers/KimsonPL/orivion-mcp/badges/score.svg)](https://glama.ai/mcp/servers/KimsonPL/orivion-mcp)
+
 ![Orivion Studio](assets/banner.jpg)
 
 Official **Model Context Protocol (MCP)** stdio bridge and multi-agent plugin for **[Orivion Studio](https://orivion.studio)** — the WebGPU + Rust 2.5D/3D motion graphics and Blender-style node compositor for macOS, Windows, and Linux.
@@ -155,6 +157,7 @@ Auto-discovery works out of the box, or you can override any setting via environ
 - **Website & 7-Day Free Trial:** [https://orivion.studio](https://orivion.studio)
 - **MCP Documentation:** [https://orivion.studio/docs/mcp-ai-automation](https://orivion.studio/docs/mcp-ai-automation)
 - **Architecture Deep Dive:** [https://orivion.studio/architecture](https://orivion.studio/architecture)
+- **Glama MCP Directory:** [glama.ai/mcp/servers/KimsonPL/orivion-mcp](https://glama.ai/mcp/servers/KimsonPL/orivion-mcp) — browse tools, inspect quality scores, or test with [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## License
 

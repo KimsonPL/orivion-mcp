@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "orivion-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Control Orivion Studio via local MCP: author 2.5D/3D motion graphics, Blender-style node graphs, procedural particles, keyframes, and live WebGPU frame previews.",
   "author": {
     "name": "Jakub Netza",

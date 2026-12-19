@@ -2,7 +2,7 @@
   "name": "orivion-studio",
   "displayName": "Orivion Studio",
   "description": "Build and refine 2.5D/3D motion graphics, Blender-style node graphs, procedural particles, and Helios 3D scenes in Orivion Studio via local MCP with live WebGPU frame previews.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Jakub Netza",
     "url": "https://orivion.studio"

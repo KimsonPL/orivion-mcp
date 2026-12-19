@@ -1,6 +1,6 @@
 {
   "name": "orivion-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Motion graphics, Blender-style node graph, WebGPU particle, and Helios 3D authoring skill for Orivion Studio over its built-in local MCP server.",
   "author": {
     "name": "Jakub Netza",

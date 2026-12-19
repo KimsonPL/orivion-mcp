@@ -1,7 +1,7 @@
 {
   "name": "orivion-mcp",
-  "version": "1.0.0",
-  "mcpName": "io.github.kimsonpl/orivion-mcp",
+  "version": "1.0.1",
+  "mcpName": "io.github.KimsonPL/orivion-mcp",
   "description": "Local MCP stdio bridge and agent plugin for Orivion Studio — WebGPU + Rust 2.5D/3D motion graphics and node compositing.",
   "type": "module",
   "license": "MIT",

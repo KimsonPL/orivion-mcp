@@ -1,0 +1,22 @@
+{
+  "name": "orivion-studio",
+  "version": "1.0.0",
+  "description": "Motion graphics, Blender-style node graph, WebGPU particle, and Helios 3D authoring skill for Orivion Studio over its built-in local MCP server.",
+  "author": {
+    "name": "Jakub Netza",
+    "url": "https://orivion.studio"
+  },
+  "homepage": "https://orivion.studio/docs/mcp-ai-automation",
+  "repository": "https://github.com/KimsonPL/orivion-mcp",
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": [
+    "orivion-studio",
+    "motion-graphics",
+    "compositing",
+    "webgpu",
+    "3d",
+    "nodes",
+    "particles"
+  ]
+}

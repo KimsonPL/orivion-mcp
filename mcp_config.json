@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "orivion-studio": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/bin/orivion-mcp.mjs"
+      ]
+    }
+  }
+}

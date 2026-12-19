@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kimsonpl/orivion-mcp",
+  "title": "Orivion Studio",
+  "description": "Control Orivion Studio: WebGPU 2.5D/3D motion, node graphs, particles & live frame previews.",
+  "version": "1.0.0",
+  "websiteUrl": "https://orivion.studio/docs/mcp-ai-automation",
+  "repository": {
+    "url": "https://github.com/KimsonPL/orivion-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://orivion.studio/orivion-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "orivion-mcp",
+      "version": "1.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ORIVION_MCP_TOKEN",
+          "description": "Optional 64-hex Bearer token from Orivion Studio Preferences -> MCP Server. Auto-discovered from local mcp-server.json when omitted.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ORIVION_MCP_PORT",
+          "description": "Optional loopback port override if you changed Orivion Studio's MCP port from 47291.",
+          "format": "number",
+          "default": "47291",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

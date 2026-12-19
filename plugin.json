@@ -1,0 +1,18 @@
+{
+  "name": "orivion-studio",
+  "displayName": "Orivion Studio",
+  "description": "Build and refine 2.5D/3D motion graphics, Blender-style node graphs, procedural particles, and Helios 3D scenes in Orivion Studio via local MCP with live WebGPU frame previews.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Jakub Netza",
+    "url": "https://orivion.studio"
+  },
+  "homepage": "https://orivion.studio/docs/mcp-ai-automation",
+  "repository": "https://github.com/KimsonPL/orivion-mcp",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Build an animated title card with glow and halation in my open Orivion Studio composition, and verify key frames visually",
+    "Create a procedural WebGPU fireworks particle show over a dark sky in Orivion Studio with realistic gravity, trails, and bloom",
+    "Inspect my active Orivion Studio timeline, organize layers into clean folders by type, and check for visual overlaps"
+  ]
+}

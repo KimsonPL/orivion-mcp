@@ -1,0 +1,14 @@
+{
+  "name": "orivion-studio",
+  "owner": {
+    "name": "Jakub Netza",
+    "url": "https://orivion.studio"
+  },
+  "plugins": [
+    {
+      "name": "orivion-studio",
+      "source": "./",
+      "description": "Local MCP integration and motion-design skill for Orivion Studio (WebGPU 2.5D/3D motion, Blender-style nodes, particles, and live frame previews)."
+    }
+  ]
+}

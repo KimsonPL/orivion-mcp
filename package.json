@@ -1,0 +1,63 @@
+{
+  "name": "orivion-mcp",
+  "version": "1.0.0",
+  "mcpName": "io.github.kimsonpl/orivion-mcp",
+  "description": "Local MCP stdio bridge and agent plugin for Orivion Studio — WebGPU + Rust 2.5D/3D motion graphics and node compositing.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jakub Netza",
+    "url": "https://orivion.studio"
+  },
+  "homepage": "https://orivion.studio/docs/mcp-ai-automation",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KimsonPL/orivion-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KimsonPL/orivion-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "orivion-studio",
+    "motion-graphics",
+    "compositing",
+    "webgpu",
+    "3d",
+    "particles",
+    "node-graph",
+    "video",
+    "after-effects-alternative",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "cursor"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "orivion-mcp": "./bin/orivion-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/bridge.mjs",
+    "./config": "./src/config.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "assets/logo.png",
+    "plugin.json",
+    "mcp_config.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/orivion-mcp.mjs",
+    "doctor": "node ./bin/orivion-mcp.mjs --doctor",
+    "test": "node --test test/*.test.mjs"
+  }
+}

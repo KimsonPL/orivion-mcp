@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "orivion-studio",
+  "version": "1.0.0",
+  "description": "Control Orivion Studio via local MCP: author 2.5D/3D motion graphics, Blender-style node graphs, procedural particles, keyframes, and live WebGPU frame previews.",
+  "author": {
+    "name": "Jakub Netza",
+    "url": "https://orivion.studio"
+  },
+  "homepage": "https://orivion.studio/docs/mcp-ai-automation",
+  "repository": "https://github.com/KimsonPL/orivion-mcp",
+  "license": "MIT",
+  "keywords": [
+    "orivion-studio",
+    "motion-graphics",
+    "compositing",
+    "webgpu",
+    "3d",
+    "nodes",
+    "particles",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Orivion Studio",
+        "shortDescription": "AI motion graphics & nodes",
+        "longDescription": "Connect Codex to your running Orivion Studio desktop app over loopback MCP to build and refine 2.5D/3D compositions, Blender-style node graphs, particles, keyframes, and visually verified WebGPU frames.",
+        "developerName": "Orivion Studio",
+        "category": "Creative",
+        "capabilities": [
+          "Read",
+          "Write",
+          "Interactive"
+        ],
+        "websiteURL": "https://orivion.studio/docs/mcp-ai-automation",
+        "defaultPrompt": "Inspect my open Orivion Studio composition and help me build and refine a motion graphic with live WebGPU frame previews."
+      }
+    }
+  }
+}

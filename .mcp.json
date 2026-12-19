@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "orivion-studio": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "orivion-mcp"
+      ]
+    }
+  }
+}

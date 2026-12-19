@@ -1,0 +1,30 @@
+{
+  "name": "orivion-studio",
+  "version": "1.0.0",
+  "description": "Control Orivion Studio via local MCP: author 2.5D/3D motion graphics, Blender-style node graphs, procedural particles, keyframes, and live WebGPU frame previews with atomic Undo.",
+  "author": {
+    "name": "Jakub Netza",
+    "url": "https://orivion.studio"
+  },
+  "homepage": "https://orivion.studio/docs/mcp-ai-automation",
+  "repository": "https://github.com/KimsonPL/orivion-mcp",
+  "license": "MIT",
+  "keywords": [
+    "orivion-studio",
+    "motion-graphics",
+    "compositing",
+    "webgpu",
+    "3d",
+    "nodes",
+    "particles",
+    "mcp"
+  ],
+  "mcpServers": {
+    "orivion-studio": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/orivion-mcp.mjs"
+      ]
+    }
+  }
+}

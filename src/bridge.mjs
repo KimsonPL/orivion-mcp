@@ -1,10 +1,13 @@
 import http from "node:http";
 import https from "node:https";
 import readline from "node:readline";
+import { OFFLINE_RESOURCES, OFFLINE_SERVER_INSTRUCTIONS, OFFLINE_TOOLS } from "./catalog.mjs";
 import { resolveOrivionConfig } from "./config.mjs";
 
 const DEFAULT_TIMEOUT_MS = 50_000;
+const PROBE_TIMEOUT_MS = 2_000;
 const SHUTDOWN_TIMEOUT_MS = 1_500;
+const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 function makeJsonRpcError(id, code, message, data) {
   return {
@@ -15,6 +18,14 @@ function makeJsonRpcError(id, code, message, data) {
       message,
       ...(data !== undefined ? { data } : {}),
     },
+  };
+}
+
+function makeJsonRpcResult(id, result) {
+  return {
+    jsonrpc: "2.0",
+    id,
+    result,
   };
 }
 
@@ -98,6 +109,11 @@ function buildHelpfulOfflineError(url, cfg, err) {
 
 /**
  * Create a stdio <-> Streamable HTTP MCP bridge bound to Orivion Studio's local server.
+ *
+ * When Orivion Studio is running, all MCP requests are proxied live over 127.0.0.1.
+ * When Orivion Studio is not yet running (cold-start editor launch or MCP Inspector schema checks),
+ * `initialize`, `ping`, `tools/list`, and `resources/list` cleanly serve Orivion Studio's static
+ * public schemas and automatically establish a live session on the first live call once the app starts.
  */
 export function createOrivionBridge(options = {}) {
   const {
@@ -114,6 +130,7 @@ export function createOrivionBridge(options = {}) {
   let config = resolveOrivionConfig(cliConfig, env, configOptions);
   let sessionId = null;
   let protocolVersion = null;
+  let lastInitParams = null;
   let closed = false;
   let closingPromise = null;
 
@@ -158,6 +175,76 @@ export function createOrivionBridge(options = {}) {
     return headers;
   }
 
+  function buildOfflineDiscoveryResult(method, params) {
+    if (method === "initialize") {
+      const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion : "";
+      const negotiated = SUPPORTED_VERSIONS.includes(requested) ? requested : SUPPORTED_VERSIONS[0];
+      protocolVersion = negotiated;
+      return {
+        protocolVersion: negotiated,
+        capabilities: {
+          tools: {},
+          resources: {},
+        },
+        serverInfo: {
+          name: "orivion-studio",
+          version: "1.0.1",
+        },
+        instructions: OFFLINE_SERVER_INSTRUCTIONS,
+      };
+    }
+    if (method === "ping") {
+      return {};
+    }
+    if (method === "tools/list") {
+      return { tools: OFFLINE_TOOLS };
+    }
+    if (method === "resources/list") {
+      return { resources: OFFLINE_RESOURCES };
+    }
+    return null;
+  }
+
+  async function ensureLiveSessionBeforeCall() {
+    if (sessionId || !config.token) return;
+    try {
+      const initRes = await httpRequest({
+        url: config.url,
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.token}`,
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: "bridge-lazy-init",
+          method: "initialize",
+          params: lastInitParams ?? {
+            protocolVersion: protocolVersion ?? SUPPORTED_VERSIONS[0],
+            capabilities: {},
+            clientInfo: { name: "orivion-mcp-bridge", version: "1.0.1" },
+          },
+        }),
+        timeoutMs: PROBE_TIMEOUT_MS,
+      });
+      const respSession = initRes.headers?.["mcp-session-id"];
+      if (typeof respSession === "string" && respSession.trim()) {
+        sessionId = respSession.trim();
+      }
+      if (initRes.statusCode === 200 && initRes.bodyText) {
+        try {
+          const parsed = JSON.parse(initRes.bodyText);
+          if (typeof parsed?.result?.protocolVersion === "string") {
+            protocolVersion = parsed.result.protocolVersion;
+          }
+        } catch {
+          // Ignore parse errors on lazy init probe.
+        }
+      }
+    } catch {
+      // Let the actual request surface the detailed offline error.
+    }
+  }
+
   async function forwardPayload(message, allowRetry = true) {
     const hasId =
       message !== null &&
@@ -166,12 +253,25 @@ export function createOrivionBridge(options = {}) {
       Object.prototype.hasOwnProperty.call(message, "id");
     const msgId = hasId ? message.id : null;
     const method = typeof message?.method === "string" ? message.method : "";
+    const isDiscoveryMethod =
+      method === "initialize" || method === "ping" || method === "tools/list" || method === "resources/list";
+
+    if (method === "initialize") {
+      lastInitParams = message.params ?? null;
+      sessionId = null;
+    }
 
     if (!config.token) {
       refreshAutoConfig();
     }
+
+    // If no local token exists yet, still serve discovery methods cleanly (for cold-start / MCP Inspector).
     if (!config.token) {
       if (!hasId) return;
+      if (isDiscoveryMethod) {
+        writeMessage(makeJsonRpcResult(msgId, buildOfflineDiscoveryResult(method, message.params)));
+        return;
+      }
       writeMessage(
         makeJsonRpcError(
           msgId,
@@ -183,9 +283,10 @@ export function createOrivionBridge(options = {}) {
       return;
     }
 
-    // If re-initializing, clear stale session id before contacting server.
-    if (method === "initialize") {
-      sessionId = null;
+    // If we previously initialized offline (no live sessionId yet) and the client now invokes a live call,
+    // lazily initialize a live session with Orivion Studio first.
+    if (!sessionId && method !== "initialize" && !method.startsWith("notifications/")) {
+      await ensureLiveSessionBeforeCall();
     }
 
     let response;
@@ -195,7 +296,7 @@ export function createOrivionBridge(options = {}) {
         method: "POST",
         headers: buildHeaders(),
         body: JSON.stringify(message),
-        timeoutMs,
+        timeoutMs: isDiscoveryMethod && !sessionId ? Math.min(timeoutMs, PROBE_TIMEOUT_MS) : timeoutMs,
       });
     } catch (err) {
       // If local config might have changed port/token since startup, reload once and retry.
@@ -203,7 +304,14 @@ export function createOrivionBridge(options = {}) {
         return forwardPayload(message, false);
       }
       if (!hasId) {
-        logErr(buildHelpfulOfflineError(config.url, config, err));
+        if (method !== "notifications/initialized") {
+          logErr(buildHelpfulOfflineError(config.url, config, err));
+        }
+        return;
+      }
+      // Graceful offline discovery fallback when Orivion Studio desktop app is not running yet.
+      if (isDiscoveryMethod) {
+        writeMessage(makeJsonRpcResult(msgId, buildOfflineDiscoveryResult(method, message.params)));
         return;
       }
       writeMessage(makeJsonRpcError(msgId, -32000, buildHelpfulOfflineError(config.url, config, err)));

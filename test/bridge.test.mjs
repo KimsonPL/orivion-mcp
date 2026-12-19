@@ -284,7 +284,7 @@ test("stdio bridge subprocess completes full MCP session, token rotation reload,
   }
 });
 
-test("bridge returns actionable JSON-RPC error when Orivion Studio is offline", async () => {
+test("bridge serves offline discovery catalog (19 tools, 3 resources) and actionable error on live tools/call when offline", async () => {
   // Reserve and close an ephemeral port to guarantee ECONNREFUSED
   const closedPort = await new Promise((resolve) => {
     const s = http.createServer();
@@ -304,16 +304,28 @@ test("bridge returns actionable JSON-RPC error when Orivion Studio is offline", 
     stdout += d.toString("utf8");
   });
 
-  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 9, method: "initialize", params: {} })}\n`);
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } })}\n`);
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })}\n`);
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 3, method: "resources/list", params: {} })}\n`);
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "get_project_state", arguments: {} } })}\n`);
   child.stdin.end();
 
   const exitCode = await new Promise((resolve) => child.once("exit", resolve));
   assert.equal(exitCode, 0);
-  const resp = JSON.parse(stdout.trim());
-  assert.equal(resp.id, 9);
-  assert.equal(resp.error.code, -32000);
-  assert.match(resp.error.message, /Preferences → MCP Server/);
-  assert.match(resp.error.message, /orivion\.studio/);
+  const responses = stdout
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  assert.equal(responses.length, 4);
+
+  const byId = new Map(responses.map((r) => [r.id, r]));
+  assert.equal(byId.get(1).result.serverInfo.name, "orivion-studio");
+  assert.equal(byId.get(2).result.tools.length, 19);
+  assert.equal(byId.get(3).result.resources.length, 3);
+  assert.equal(byId.get(9).error.code, -32000);
+  assert.match(byId.get(9).error.message, /Preferences → MCP Server/);
+  assert.match(byId.get(9).error.message, /orivion\.studio/);
 });
 
 test("doctor mode verifies live server and reports redacted token", async () => {
